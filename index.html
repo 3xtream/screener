@@ -221,7 +221,7 @@ async function run(){
     $('prog').value=i+b.length;render()}
   $('st').textContent=`Selesai: ${T.length} ticker.`;$('prog').hidden=true;$('run').disabled=false;render()}
 
-const COLS=[['Ticker','Ticker'],['Sinyal_Akhir','Sinyal'],['Close','Close'],['Perubahan_%','Δ vs kemarin'],['Market_Cap','Market Cap'],['Fair_Value','Fair Value'],['Upside_%','Upside %'],['Fase_Wyckoff','Fase Wyckoff'],['Price_Position','Price Pos. (20h)'],['MACD','MACD'],['ADX_14','ADX 14'],
+const COLS=[['Ticker','Ticker'],['Sinyal_Akhir','Sinyal'],['Close','Close'],['Perubahan_%','Δ vs kemarin'],['Market_Cap','Market Cap'],['Fair_Value','Fair Value'],['Upside_%','Upside %'],['Fase_Wyckoff','Fase Wyckoff'],['Price_Position','Price Pos. (20h)'],['MACD','MACD'],['ADX_14','ADX 14'],['Tren_ADX','Tren ADX'],
   ['Alasan_Fair_Value','Alasan Fair Value'],['Alasan_Momentum','Alasan Momentum']];
 function capFmt(v,m){if(!num(v))return'N/A';const s=PRE[m].sym;
   if(v>=1e12)return`${s}${(v/1e12).toFixed(2)} T`;if(v>=1e9)return`${s}${(v/1e9).toFixed(2)} ${m==='idx'?'M':'B'}`;
@@ -236,7 +236,7 @@ function render(){
   $('th').innerHTML='<tr>'+COLS.map(([k,l])=>`<th data-k="${k}">${l}</th>`).join('')+'</tr>';
   $('tb').innerHTML=v.map(r=>{const s=r.Sinyal_Akhir,cl=s==='LAYAK BELI'?'L':s==='TIDAK LOLOS'?'T':'X';
     return`<tr class="r" data-t="${r.Ticker}"><td>${r.Ticker}</td><td class="s-${cl}">${s}</td><td class="n">${r.Close??''}</td>${num(r['Perubahan_%'])?`<td class="n s-${r['Perubahan_%']>=0?'L':'T'}" title="${r.Perubahan>0?'+':''}${r.Perubahan}">${r['Perubahan_%']>0?'+':''}${r['Perubahan_%']}%</td>`:'<td></td>'}<td class="n">${capFmt(r.Market_Cap,m)}</td>
-    <td class="n">${r.Fair_Value??''}</td><td class="n">${num(r['Upside_%'])?r['Upside_%']+'%':''}</td><td class="w" title="${r.Interpretasi_Smart_Money||''}">${r.Fase_Wyckoff||''}</td><td class="n">${r.Price_Position??''}</td><td>${r.MACD||''}</td><td class="n" title="${r.Tren_ADX||''}">${r.ADX_14??''}</td><td class="w">${r.Alasan_Fair_Value||''}</td><td class="w">${r.Alasan_Momentum||''}</td></tr>`}).join('')}
+    <td class="n">${r.Fair_Value??''}</td><td class="n">${num(r['Upside_%'])?r['Upside_%']+'%':''}</td><td class="w" title="${r.Interpretasi_Smart_Money||''}">${r.Fase_Wyckoff||''}</td><td class="n">${r.Price_Position??''}</td><td>${r.MACD||''}</td><td class="n">${r.ADX_14??''}</td><td class="${/naik/.test(r.Tren_ADX||'')?'s-L':/turun/.test(r.Tren_ADX||'')?'s-T':'s-X'}">${r.Tren_ADX||''}</td><td class="w">${r.Alasan_Fair_Value||''}</td><td class="w">${r.Alasan_Momentum||''}</td></tr>`}).join('')}
 
 function line(cv,series,hl=[],mk=[]){const dpr=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;
   const x=cv.getContext('2d');x.scale(dpr,dpr);const st=getComputedStyle(document.body),fg=st.color,all=series.flatMap(s=>s.d).concat(hl.map(h=>h.y)).filter(num);
