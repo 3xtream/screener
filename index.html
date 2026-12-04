@@ -62,6 +62,7 @@ canvas{width:100%;height:220px;display:block}.kp{display:flex;gap:16px;flex-wrap
   <div class="card row">
     <span id="sum"></span>
     <label style="flex-direction:row;align-items:center;gap:6px">Filter<select id="flt"><option value="">Semua</option><option>LAYAK BELI</option><option>TIDAK LOLOS</option><option>DATA_BASI</option><option>NO_DATA</option><option>ERROR</option></select></label>
+    <label style="flex-direction:row;align-items:center;gap:6px">Tren ADX<select id="fadx"><option value="">Semua</option><option value="naik">Semua tren naik</option><option value="turun">Semua tren turun</option><option>Tren naik kuat</option><option>Tren naik mulai terbentuk</option><option>Tren turun kuat</option><option>Tren turun mulai terbentuk</option><option>Tren lemah / sideways</option></select></label>
     <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="gco"> Hanya MACD golden cross</label><input id="q" placeholder="Cari ticker"><button id="csv">⬇️ CSV</button>
   </div>
   <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
@@ -221,22 +222,22 @@ async function run(){
     $('prog').value=i+b.length;render()}
   $('st').textContent=`Selesai: ${T.length} ticker.`;$('prog').hidden=true;$('run').disabled=false;render()}
 
-const COLS=[['Ticker','Ticker'],['Sinyal_Akhir','Sinyal'],['Close','Close'],['Perubahan_%','Δ vs kemarin'],['Market_Cap','Market Cap'],['Fair_Value','Fair Value'],['Upside_%','Upside %'],['Fase_Wyckoff','Fase Wyckoff'],['Price_Position','Price Pos. (20h)'],['MACD','MACD'],['ADX_14','ADX 14'],['Tren_ADX','Tren ADX'],
+const COLS=[['Ticker','Ticker'],['Sinyal_Akhir','Sinyal'],['Close','Close'],['Perubahan_%','Δ vs kemarin'],['Market_Cap','Market Cap'],['Fair_Value','Fair Value'],['Upside_%','Upside %'],['Fase_Wyckoff','Fase Wyckoff'],['Price_Position','Price Pos. (20h)'],['MACD','MACD'],['ADX_14','ADX 14'],['Tren_ADX','Tren ADX'],['RSI_14','RSI 14'],
   ['Alasan_Fair_Value','Alasan Fair Value'],['Alasan_Momentum','Alasan Momentum']];
 function capFmt(v,m){if(!num(v))return'N/A';const s=PRE[m].sym;
   if(v>=1e12)return`${s}${(v/1e12).toFixed(2)} T`;if(v>=1e9)return`${s}${(v/1e9).toFixed(2)} ${m==='idx'?'M':'B'}`;
   if(v>=1e6&&m==='us')return`${s}${(v/1e6).toFixed(2)} M`;return s+Math.round(v).toLocaleString('en-US')}
 function render(){
-  $('out').hidden=false;const m=$('mkt').value,f=$('flt').value,q=$('q').value.trim().toUpperCase();
+  $('out').hidden=false;const m=$('mkt').value,f=$('flt').value,fa=$('fadx').value,q=$('q').value.trim().toUpperCase();
   const key=r=>sortK==='_p'?(PRI[r.Sinyal_Akhir]??5)*1e6-(num(r['Upside_%'])?r['Upside_%']:-1e5):r[sortK];
-  let v=rows.filter(r=>(!f||r.Sinyal_Akhir===f)&&(!q||r.Ticker.includes(q))&&(!$('gco').checked||r.MACD_GC));
+  let v=rows.filter(r=>(!f||r.Sinyal_Akhir===f)&&(!q||r.Ticker.includes(q))&&(!$('gco').checked||r.MACD_GC)&&(!fa||((fa==='naik'||fa==='turun')?(r.Tren_ADX||'').includes(fa):r.Tren_ADX===fa)));
   v.sort((a,b)=>{const x=key(a),y=key(b);if(x==null)return 1;if(y==null)return -1;return(x>y?1:x<y?-1:0)*sortD});
   const c={};rows.forEach(r=>c[r.Sinyal_Akhir]=(c[r.Sinyal_Akhir]||0)+1);
   $('sum').innerHTML=Object.keys(PRI).map(k=>`${k}: <b>${c[k]||0}</b>`).join(' · ');
   $('th').innerHTML='<tr>'+COLS.map(([k,l])=>`<th data-k="${k}">${l}</th>`).join('')+'</tr>';
   $('tb').innerHTML=v.map(r=>{const s=r.Sinyal_Akhir,cl=s==='LAYAK BELI'?'L':s==='TIDAK LOLOS'?'T':'X';
     return`<tr class="r" data-t="${r.Ticker}"><td>${r.Ticker}</td><td class="s-${cl}">${s}</td><td class="n">${r.Close??''}</td>${num(r['Perubahan_%'])?`<td class="n s-${r['Perubahan_%']>=0?'L':'T'}" title="${r.Perubahan>0?'+':''}${r.Perubahan}">${r['Perubahan_%']>0?'+':''}${r['Perubahan_%']}%</td>`:'<td></td>'}<td class="n">${capFmt(r.Market_Cap,m)}</td>
-    <td class="n">${r.Fair_Value??''}</td><td class="n">${num(r['Upside_%'])?r['Upside_%']+'%':''}</td><td class="w" title="${r.Interpretasi_Smart_Money||''}">${r.Fase_Wyckoff||''}</td><td class="n">${r.Price_Position??''}</td><td>${r.MACD||''}</td><td class="n">${r.ADX_14??''}</td><td class="${/naik/.test(r.Tren_ADX||'')?'s-L':/turun/.test(r.Tren_ADX||'')?'s-T':'s-X'}">${r.Tren_ADX||''}</td><td class="w">${r.Alasan_Fair_Value||''}</td><td class="w">${r.Alasan_Momentum||''}</td></tr>`}).join('')}
+    <td class="n">${r.Fair_Value??''}</td><td class="n">${num(r['Upside_%'])?r['Upside_%']+'%':''}</td><td class="w" title="${r.Interpretasi_Smart_Money||''}">${r.Fase_Wyckoff||''}</td><td class="n">${r.Price_Position??''}</td><td>${r.MACD||''}</td><td class="n">${r.ADX_14??''}</td><td class="${/naik/.test(r.Tren_ADX||'')?'s-L':/turun/.test(r.Tren_ADX||'')?'s-T':'s-X'}">${r.Tren_ADX||''}</td><td class="n" title="${num(r.RSI_14)?(r.RSI_14>=70?'Jenuh beli (>=70)':r.RSI_14<=30?'Jenuh jual (<=30)':'Netral'):''}">${r.RSI_14??''}</td><td class="w">${r.Alasan_Fair_Value||''}</td><td class="w">${r.Alasan_Momentum||''}</td></tr>`}).join('')}
 
 function line(cv,series,hl=[],mk=[]){const dpr=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;
   const x=cv.getContext('2d');x.scale(dpr,dpr);const st=getComputedStyle(document.body),fg=st.color,all=series.flatMap(s=>s.d).concat(hl.map(h=>h.y)).filter(num);
@@ -269,7 +270,7 @@ function csv(){const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
   a.download=`hasil_screening_${$('mkt').value}_${new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')}.csv`;a.click()}
 
 $('gas').value=localStorage.getItem('gas')||'';
-$('mkt').onchange=applyPreset;$('tk').oninput=cnt;$('run').onclick=run;$('flt').onchange=$('q').oninput=$('gco').onchange=render;$('csv').onclick=csv;
+$('mkt').onchange=applyPreset;$('tk').oninput=cnt;$('run').onclick=run;$('flt').onchange=$('q').oninput=$('gco').onchange=$('fadx').onchange=render;$('csv').onclick=csv;
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){$('tk').value=await f.text();cnt()}};
 $('bDef').onclick=async()=>{try{$('tk').value=await(await fetch('daftar_saham.txt')).text();$('mkt').value='idx';applyPreset()}catch(e){alert('daftar_saham.txt tidak ditemukan di folder yang sama dengan index.html')}};
 $('th').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortD=sortK===k?-sortD:1;sortK=k;render()};
